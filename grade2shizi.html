@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二年级识字小达人</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #5a67d8;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            background: #5a67d8;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: #f7fafc;
+            padding: 15px 25px;
+            border-radius: 15px;
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #5a67d8;
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            border-radius: 6px;
+        }
+
+        .question-info {
+            color: #718096;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+
+        .character-display {
+            font-size: 10em;
+            color: #2d3748;
+            margin: 20px 0;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            animation: fadeIn 0.5s ease;
+            line-height: 1.2;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .option-btn {
+            background: #f7fafc;
+            border: 3px solid #e2e8f0;
+            padding: 20px;
+            font-size: 1.5em;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            border-color: #5a67d8;
+            background: #edf2f7;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background: #c6f6d5;
+            border-color: #48bb78;
+            color: #22543d;
+        }
+
+        .option-btn.wrong {
+            background: #fed7d7;
+            border-color: #f56565;
+            color: #742a2a;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct-bg {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .words-display {
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+
+        .word-example {
+            display: inline-block;
+            background: white;
+            color: #22543d;
+            padding: 12px 25px;
+            margin: 8px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            background: #5a67d8;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #4c51bf;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(90, 103, 216, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+
+        .start-screen, .end-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .emoji {
+            font-size: 3em;
+            margin: 10px;
+        }
+
+        .score-display {
+            font-size: 4em;
+            color: #5a67d8;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .grade-message {
+            font-size: 1.5em;
+            color: #2d3748;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .wrong-list {
+            text-align: left;
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .wrong-item {
+            padding: 12px;
+            border-bottom: 1px solid #fed7d7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1em;
+        }
+
+        .wrong-item:last-child {
+            border-bottom: none;
+        }
+
+        .hint-text {
+            color: #ed8936;
+            font-size: 1em;
+            margin-top: 15px;
+            min-height: 24px;
+        }
+
+        .star-rating {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .timer {
+            font-size: 1.1em;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 开始界面 -->
+        <div id="startScreen" class="start-screen">
+            <div class="emoji">📚</div>
+            <h1>二年级识字小达人</h1>
+            <div class="grade-badge">人教版二年级上册</div>
+            <p class="subtitle">语文识字与写字表检测</p>
+            
+            <div style="background: #f7fafc; padding: 25px; border-radius: 15px; margin: 20px 0; text-align: left; line-height: 2;">
+                <p>🎯 <strong>游戏规则：</strong></p>
+                <p>• 看汉字，从3个选项中选择正确拼音</p>
+                <p>• 选对了自动显示2个组词</p>
+                <p>• 答错的字下次会优先出现</p>
+                <p>• 共20题，满分100分</p>
+                <p>• 每题5分，选对得5分</p>
+            </div>
+            
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                <button class="btn" onclick="startGame()">开始挑战</button>
+                <button class="btn btn-secondary" onclick="resetProgress()">清空记录</button>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="gameScreen" class="hidden">
+            <div class="timer">⏱️ 用时: <span id="timeDisplay">00:00</span></div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <div class="question-info">
+                第 <span id="currentQuestion">1</span> / <span id="totalQuestions">20</span> 题
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">当前得分</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">正确题数</div>
+                    <div class="stat-value" id="correct">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">正确率</div>
+                    <div class="stat-value" id="accuracy">0%</div>
+                </div>
+            </div>
+
+            <div class="character-display" id="character">?</div>
+            
+            <div class="options-container" id="optionsContainer">
+                <button class="option-btn" onclick="selectOption(0)" id="opt0">选项A</button>
+                <button class="option-btn" onclick="selectOption(1)" id="opt1">选项B</button>
+                <button class="option-btn" onclick="selectOption(2)" id="opt2">选项C</button>
+            </div>
+
+            <div class="hint-text" id="hintText"></div>
+
+            <div id="feedback" class="feedback">
+                <div id="feedbackContent"></div>
+            </div>
+        </div>
+
+        <!-- 结束界面 -->
+        <div id="endScreen" class="end-screen hidden">
+            <div class="emoji" id="endEmoji">🎉</div>
+            <h1 id="endTitle">练习完成！</h1>
+            
+            <div class="score-display" id="finalScore">0分</div>
+            <div class="star-rating" id="starRating">⭐⭐⭐</div>
+            <div class="grade-message" id="gradeMessage">真棒！</div>
+            
+            <div class="stats" style="margin: 20px 0;">
+                <div class="stat-box">
+                    <div class="stat-label">正确题数</div>
+                    <div class="stat-value" id="finalCorrect">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">总题数</div>
+                    <div class="stat-value" id="finalTotal">20</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">用时</div>
+                    <div class="stat-value" id="finalTime">00:00</div>
+                </div>
+            </div>
+
+            <div id="wrongListContainer" class="wrong-list hidden">
+                <h3 style="margin-bottom: 15px; color: #742a2a; text-align: center;">需要加强的字词：</h3>
+                <div id="wrongList"></div>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                <button class="btn" onclick="startGame()">再练一次</button>
+                <button class="btn btn-secondary" onclick="showStartScreen()">返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 人教版二年级上册识字表 + 写字表（精选高频字）
+        const characterDatabase = [
+            // 课文1 小蝌蚪找妈妈
+            { char: '两', pinyin: 'liǎng', words: ['两个', '两边'] },
+            { char: '哪', pinyin: 'nǎ', words: ['哪里', '哪个'] },
+            { char: '宽', pinyin: 'kuān', words: ['宽大', '宽阔'] },
+            { char: '顶', pinyin: 'dǐng', words: ['头顶', '山顶'] },
+            { char: '眼', pinyin: 'yǎn', words: ['眼睛', '眼光'] },
+            { char: '睛', pinyin: 'jīng', words: ['眼睛', '定睛'] },
+            { char: '肚', pinyin: 'dù', words: ['肚子', '肚皮'] },
+            { char: '皮', pinyin: 'pí', words: ['肚皮', '皮肤'] },
+            { char: '孩', pinyin: 'hái', words: ['孩子', '小孩'] },
+            { char: '跳', pinyin: 'tiào', words: ['跳高', '跳远'] },
+            
+            // 课文2 我是什么
+            { char: '变', pinyin: 'biàn', words: ['变化', '变成'] },
+            { char: '极', pinyin: 'jí', words: ['极小', '极大'] },
+            { char: '片', pinyin: 'piàn', words: ['一片', '叶片'] },
+            { char: '傍', pinyin: 'bàng', words: ['傍晚', '依傍'] },
+            { char: '海', pinyin: 'hǎi', words: ['海洋', '大海'] },
+            { char: '洋', pinyin: 'yáng', words: ['海洋', '太平洋'] },
+            { char: '作', pinyin: 'zuò', words: ['工作', '作业'] },
+            { char: '坏', pinyin: 'huài', words: ['坏人', '坏事'] },
+            { char: '给', pinyin: 'gěi', words: ['送给', '交给'] },
+            { char: '带', pinyin: 'dài', words: ['带来', '带走'] },
+            
+            // 课文3 植物妈妈有办法
+            { char: '法', pinyin: 'fǎ', words: ['办法', '方法'] },
+            { char: '如', pinyin: 'rú', words: ['如果', '比如'] },
+            { char: '脚', pinyin: 'jiǎo', words: ['脚步', '山脚'] },
+            { char: '它', pinyin: 'tā', words: ['它们', '其它'] },
+            { char: '娃', pinyin: 'wá', words: ['娃娃', '女娃'] },
+            { char: '她', pinyin: 'tā', words: ['她们', '她的'] },
+            { char: '毛', pinyin: 'máo', words: ['皮毛', '毛笔'] },
+            { char: '更', pinyin: 'gèng', words: ['更加', '更好'] },
+            { char: '知', pinyin: 'zhī', words: ['知道', '知识'] },
+            { char: '识', pinyin: 'shi', words: ['知识', '认识'] },
+            
+            // 识字1 场景歌
+            { char: '园', pinyin: 'yuán', words: ['花园', '公园'] },
+            { char: '孔', pinyin: 'kǒng', words: ['小孔', '毛孔'] },
+            { char: '桥', pinyin: 'qiáo', words: ['大桥', '石桥'] },
+            { char: '群', pinyin: 'qún', words: ['一群', '群众'] },
+            { char: '队', pinyin: 'duì', words: ['队伍', '排队'] },
+            { char: '旗', pinyin: 'qí', words: ['红旗', '旗帜'] },
+            { char: '铜', pinyin: 'tóng', words: ['铜号', '铜板'] },
+            { char: '号', pinyin: 'hào', words: ['口号', '号码'] },
+            { char: '领', pinyin: 'lǐng', words: ['红领巾', '领导'] },
+            { char: '巾', pinyin: 'jīn', words: ['毛巾', '红领巾'] },
+            
+            // 识字2 树之歌
+            { char: '杨', pinyin: 'yáng', words: ['杨树', '白杨'] },
+            { char: '壮', pinyin: 'zhuàng', words: ['壮大', '壮丽'] },
+            { char: '桐', pinyin: 'tóng', words: ['梧桐', '油桐'] },
+            { char: '枫', pinyin: 'fēng', words: ['枫叶', '枫树'] },
+            { char: '松', pinyin: 'sōng', words: ['松柏', '松树'] },
+            { char: '柏', pinyin: 'bǎi', words: ['松柏', '柏树'] },
+            { char: '棉', pinyin: 'mián', words: ['木棉', '棉花'] },
+            { char: '杉', pinyin: 'shān', words: ['水杉', '云杉'] },
+            { char: '化', pinyin: 'huà', words: ['化石', '文化'] },
+            { char: '桂', pinyin: 'guì', words: ['桂花', '桂树'] },
+            
+            // 识字3 拍手歌
+            { char: '歌', pinyin: 'gē', words: ['唱歌', '歌曲'] },
+            { char: '写', pinyin: 'xiě', words: ['写字', '书写'] },
+            { char: '丛', pinyin: 'cóng', words: ['丛林', '草丛'] },
+            { char: '深', pinyin: 'shēn', words: ['深处', '深浅'] },
+            { char: '六', pinyin: 'liù', words: ['六个', '六月'] },
+            { char: '熊', pinyin: 'xióng', words: ['熊猫', '黑熊'] },
+            { char: '猫', pinyin: 'māo', words: ['熊猫', '小猫'] },
+            { char: '九', pinyin: 'jiǔ', words: ['九个', '九月'] },
+            { char: '朋', pinyin: 'péng', words: ['朋友', '亲朋'] },
+            { char: '友', pinyin: 'yǒu', words: ['朋友', '友好'] },
+            
+            // 识字4 田家四季歌
+            { char: '季', pinyin: 'jì', words: ['四季', '季节'] },
+            { char: '吹', pinyin: 'chuī', words: ['吹风', '吹气'] },
+            { char: '肥', pinyin: 'féi', words: ['肥胖', '肥料'] },
+            { char: '农', pinyin: 'nóng', words: ['农民', '农业'] },
+            { char: '事', pinyin: 'shì', words: ['事情', '做事'] },
+            { char: '忙', pinyin: 'máng', words: ['连忙', '急忙'] },
+            { char: '归', pinyin: 'guī', words: ['归来', '回归'] },
+            { char: '戴', pinyin: 'dài', words: ['穿戴', '爱戴'] },
+            
+            // 课文4 曹冲称象
+            { char: '称', pinyin: 'chēng', words: ['称呼', '称赞'] },
+            { char: '柱', pinyin: 'zhù', words: ['柱子', '圆柱'] },
+            { char: '底', pinyin: 'dǐ', words: ['海底', '底下'] },
+            { char: '杆', pinyin: 'gǎn', words: ['笔杆', '秤杆'] },
+            { char: '秤', pinyin: 'chèng', words: ['大秤', '秤杆'] },
+            { char: '岁', pinyin: 'suì', words: ['岁月', '几岁'] },
+            { char: '站', pinyin: 'zhàn', words: ['站立', '车站'] },
+            { char: '船', pinyin: 'chuán', words: ['小船', '轮船'] },
+            { char: '然', pinyin: 'rán', words: ['然后', '忽然'] },
+            
+            // 课文5 玲玲的画
+            { char: '画', pinyin: 'huà', words: ['画画', '图画'] },
+            { char: '幅', pinyin: 'fú', words: ['一幅画', '幅度'] },
+            { char: '评', pinyin: 'píng', words: ['评奖', '评论'] },
+            { char: '奖', pinyin: 'jiǎng', words: ['奖状', '奖励'] },
+            { char: '纸', pinyin: 'zhǐ', words: ['报纸', '纸张'] },
+            { char: '报', pinyin: 'bào', words: ['报纸', '报告'] },
+            { char: '另', pinyin: 'lìng', words: ['另外', '另一个'] },
+            { char: '及', pinyin: 'jí', words: ['及时', '来不及'] },
+            { char: '拿', pinyin: 'ná', words: ['拿起', '拿住'] },
+            { char: '并', pinyin: 'bìng', words: ['并且', '合并'] },
+            
+            // 课文6 一封信
+            { char: '封', pinyin: 'fēng', words: ['信封', '一封信'] },
+            { char: '信', pinyin: 'xìn', words: ['信封', '相信'] },
+            { char: '今', pinyin: 'jīn', words: ['今天', '今年'] },
+            { char: '支', pinyin: 'zhī', words: ['一支笔', '支持'] },
+            { char: '圆', pinyin: 'yuán', words: ['圆珠笔', '圆形'] },
+            { char: '珠', pinyin: 'zhū', words: ['珍珠', '圆珠笔'] },
+            { char: '笔', pinyin: 'bǐ', words: ['毛笔', '铅笔'] },
+            { char: '灯', pinyin: 'dēng', words: ['台灯', '灯光'] },
+            { char: '电', pinyin: 'diàn', words: ['电视', '电话'] },
+            { char: '影', pinyin: 'yǐng', words: ['电影', '影子'] },
+            
+            // 课文7 妈妈睡了
+            { char: '哄', pinyin: 'hǒng', words: ['哄人', '哄骗'] },
+            { char: '先', pinyin: 'xiān', words: ['先生', '先后'] },
+            { char: '闭', pinyin: 'bì', words: ['关闭', '闭眼'] },
+            { char: '紧', pinyin: 'jǐn', words: ['紧张', '紧闭'] },
+            { char: '润', pinyin: 'rùn', words: ['红润', '湿润'] },
+            { char: '等', pinyin: 'děng', words: ['等待', '等于'] },
+            { char: '吸', pinyin: 'xī', words: ['呼吸', '吸收'] },
+            { char: '发', pinyin: 'fà', words: ['头发', '白发'] },
+            { char: '粘', pinyin: 'zhān', words: ['粘住', '粘贴'] },
+            { char: '汗', pinyin: 'hàn', words: ['汗水', '出汗'] },
+            { char: '额', pinyin: 'é', words: ['额头', '额角'] },
+            { char: '沙', pinyin: 'shā', words: ['沙发', '沙滩'] },
+            { char: '乏', pinyin: 'fá', words: ['困乏', '疲乏'] }
+        ];
+
+        // 干扰项生成器（常见错误拼音）
+        function generateDistractors(correctPinyin, char) {
+            const distractorPool = {
+                'liǎng': ['liǎn', 'niǎng'],
+                'nǎ': ['nà', 'nèi'],
+                'kuān': ['kuāng', 'kuǎn'],
+                'dǐng': ['dǐn', 'dìng'],
+                'yǎn': ['yǎng', 'yán'],
+                'jīng': ['jīn', 'jìng'],
+                'dù': ['dǔ', 'dùn'],
+                'pí': ['pǐ', 'pīn'],
+                'hái': ['hǎi', 'huái'],
+                'tiào': ['tiāo', 'tiáo'],
+                'biàn': ['biàn', 'piàn'],
+                'jí': ['jì', 'jī'],
+                'piàn': ['biàn', 'piān'],
+                'bàng': ['bāng', 'páng'],
+                'hǎi': ['hái', 'huī'],
+                'yáng': ['yǎng', 'yán'],
+                'zuò': ['zhuò', 'zòu'],
+                'huài': ['huí', 'huāi'],
+                'gěi': ['gēi', 'jǐ'],
+                'dài': ['dāi', 'dǎi'],
+                'fǎ': ['fā', 'fà'],
+                'rú': ['rǔ', 'rù'],
+                'jiǎo': ['jiāo', 'jué'],
+                'tā': ['tà', 'tuō'],
+                'wá': ['wā', 'wǎ'],
+                'máo': ['mào', 'mǒu'],
+                'gèng': ['gèn', 'gěng'],
+                'zhī': ['zhǐ', 'zī'],
+                'shi': ['shí', 'sī'],
+                'yuán': ['yuǎn', 'yán'],
+                'kǒng': ['kōng', 'kòng'],
+                'qiáo': ['qiāo', 'qiǎo'],
+                'qún': ['qún', 'qǐn'],
+                'duì': ['duī', 'dùi'],
+                'qí': ['qǐ', 'qīn'],
+                'tóng': ['tōng', 'tǒng'],
+                'hào': ['hāo', 'háo'],
+                'lǐng': ['lǐn', 'lìng'],
+                'jīn': ['jīng', 'jǐn'],
+                'zhuàng': ['zhuāng', 'zhuàng'],
+                'tóng': ['tōng', 'tǒng'],
+                'fēng': ['fēn', 'fěng'],
+                'sōng': ['sōng', 'sòng'],
+                'bǎi': ['bái', 'bō'],
+                'mián': ['miǎn', 'miàn'],
+                'shān': ['shàn', 'sān'],
+                'huà': ['huá', 'huā'],
+                'guì': ['guī', 'guǐ'],
+                'gē': ['gé', 'gě'],
+                'xiě': ['xuě', 'xiè'],
+                'cóng': ['cōng', 'cǒng'],
+                'shēn': ['shēng', 'shèn'],
+                'liù': ['liū', 'liǔ'],
+                'xióng': ['xōng', 'xióng'],
+                'māo': ['máo', 'miāo'],
+                'jiǔ': ['jiǔ', 'jiū'],
+                'péng': ['pēng', 'péng'],
+                'yǒu': ['yòu', 'yōu'],
+                'jì': ['jī', 'jí'],
+                'chuī': ['chuī', 'cuī'],
+                'féi': ['fèi', 'fěi'],
+                'nóng': ['nóng', 'néng'],
+                'shì': ['shí', 'sì'],
+                'máng': ['máng', 'méng'],
+                'guī': ['guǐ', 'guì'],
+                'dài': ['dāi', 'dǎi'],
+                'chēng': ['chèn', 'chéng'],
+                'zhù': ['zhǔ', 'zhu'],
+                'dǐ': ['dī', 'dì'],
+                'gǎn': ['gān', 'gàn'],
+                'chèng': ['chēn', 'chéng'],
+                'suì': ['suí', 'shuì'],
+                'zhàn': ['zhān', 'zhǎng'],
+                'chuán': ['chuǎn', 'chuàng'],
+                'rán': ['rán', 'rǎn'],
+                'huà': ['huá', 'huā'],
+                'fú': ['fù', 'fǔ'],
+                'píng': ['pín', 'pǐn'],
+                'jiǎng': ['jiāng', 'jiàng'],
+                'zhǐ': ['zhī', 'zhì'],
+                'bào': ['bāo', 'bǎo'],
+                'lìng': ['lín', 'líng'],
+                'jí': ['jì', 'jī'],
+                'ná': ['nǎ', 'nà'],
+                'bìng': ['bīn', 'bǐng'],
+                'fēng': ['fēn', 'fěng'],
+                'xìn': ['xìn', 'xīn'],
+                'jīn': ['jīn', 'jīng'],
+                'zhī': ['zhǐ', 'zī'],
+                'yuán': ['yuǎn', 'yán'],
+                'zhū': ['zhǔ', 'zhù'],
+                'bǐ': ['bǐ', 'bì'],
+                'dēng': ['dēng', 'dèng'],
+                'diàn': ['diàn', 'diǎn'],
+                'yǐng': ['yǐng', 'yǐn'],
+                'hǒng': ['hōng', 'hòng'],
+                'xiān': ['xiǎn', 'xīn'],
+                'bì': ['bǐ', 'bī'],
+                'jǐn': ['jǐn', 'jìn'],
+                'rùn': ['rùn', 'rǔn'],
+                'děng': ['dēng', 'dèng'],
+                'xī': ['xí', 'xǐ'],
+                'fà': ['fā', 'fǎ'],
+                'zhān': ['zhàn', 'nián'],
+                'hàn': ['hán', 'hǎn'],
+                'é': ['é', 'è'],
+                'shā': ['shà', 'suō'],
+                'fá': ['fǎ', 'fà']
+            };
+            
+            // 获取预定义的干扰项或生成随机变调
+            let distractors = distractorPool[correctPinyin] || [];
+            
+            // 如果没有预定义，生成基于常见错误的变体
+            if (distractors.length === 0) {
+                // 声调错误
+                const tones = ['ā', 'á', 'ǎ', 'à', 'ō', 'ó', 'ǒ', 'ò', 'ē', 'é', 'ě', 'è', 'ī', 'í', 'ǐ', 'ì', 'ū', 'ú', 'ǔ', 'ù', 'ǖ', 'ǘ', 'ǚ', 'ǜ'];
+                const basePinyin = correctPinyin.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                
+                // 尝试找相似拼音
+                const similar = characterDatabase
+                    .filter(c => c.pinyin !== correctPinyin && c.pinyin.startsWith(basePinyin[0]))
+                    .map(c => c.pinyin)
+                    .filter((v, i, a) => a.indexOf(v) === i)
+                    .slice(0, 2);
+                
+                distractors = similar.length >= 2 ? similar : ['pīn', 'yīn'];
+            }
+            
+            return distractors.slice(0, 2);
+        }
+
+        // 游戏状态
+        let gameState = {
+            score: 0,
+            totalQuestions: 20,
+            currentQuestion: 0,
+            correctCount: 0,
+            wrongChars: [],
+            currentChar: null,
+            queue: [],
+            startTime: null,
+            timerInterval: null,
+            wrongHistory: JSON.parse(localStorage.getItem('grade2WrongChars') || '[]'),
+            options: []
+        };
+
+        // 初始化题目队列
+        function initQueue() {
+            let queue = [];
+            
+            // 优先加入上次错误的字（去重，最多5个）
+            const priorityChars = [...new Set(gameState.wrongHistory)].slice(0, 5);
+            priorityChars.forEach(char => {
+                const found = characterDatabase.find(c => c.char === char);
+                if (found) queue.push(found);
+            });
+            
+            // 从剩余字中随机选择，凑够20题
+            const remaining = characterDatabase.filter(c => !priorityChars.includes(c.char));
+            const shuffled = remaining.sort(() => 0.5 - Math.random());
+            const needed = gameState.totalQuestions - queue.length;
+            queue = queue.concat(shuffled.slice(0, needed));
+            
+            // 如果还不够，从全部字中补充（避免重复）
+            while (queue.length < gameState.totalQuestions) {
+                const random = characterDatabase[Math.floor(Math.random() * characterDatabase.length)];
+                if (!queue.find(q => q.char === random.char)) {
+                    queue.push(random);
+                }
+            }
+            
+            // 打乱顺序（让优先字分散出现）
+            return queue.sort(() => 0.5 - Math.random());
+        }
+
+        function startGame() {
+            // 重置状态
+            gameState.score = 0;
+            gameState.currentQuestion = 0;
+            gameState.correctCount = 0;
+            gameState.wrongChars = [];
+            gameState.queue = initQueue();
+            gameState.startTime = Date.now();
+            
+            // 更新界面
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            document.getElementById('totalQuestions').textContent = gameState.totalQuestions;
+            
+            updateStats();
+            nextQuestion();
+            
+            // 启动计时器
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timeDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function nextQuestion() {
+            if (gameState.currentQuestion >= gameState.totalQuestions) {
+                endGame();
+                return;
+            }
+            
+            gameState.currentQuestion++;
+            gameState.currentChar = gameState.queue[gameState.currentQuestion - 1];
+            
+            // 生成选项（1个正确 + 2个干扰项）
+            const distractors = generateDistractors(gameState.currentChar.pinyin, gameState.currentChar.char);
+            gameState.options = [
+                gameState.currentChar.pinyin,
+                ...distractors
+            ].sort(() => 0.5 - Math.random()); // 打乱顺序
+            
+            // 更新界面
+            document.getElementById('currentQuestion').textContent = gameState.currentQuestion;
+            document.getElementById('character').textContent = gameState.currentChar.char;
+            
+            // 重置选项按钮
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`opt${i}`);
+                btn.textContent = gameState.options[i];
+                btn.className = 'option-btn';
+                btn.disabled = false;
+            }
+            
+            document.getElementById('hintText').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').innerHTML = '';
+            
+            updateProgress();
+        }
+
+        function selectOption(index) {
+            const selected = gameState.options[index];
+            const correct = selected === gameState.currentChar.pinyin;
+            const feedback = document.getElementById('feedback');
+            
+            // 禁用所有按钮
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`opt${i}`).classList.add('disabled');
+                document.getElementById(`opt${i}`).disabled = true;
+            }
+            
+            // 标记正确和错误选项
+            const correctIndex = gameState.options.indexOf(gameState.currentChar.pinyin);
+            document.getElementById(`opt${correctIndex}`).classList.add('correct');
+            
+            if (correct) {
+                gameState.score += 5; // 每题5分，20题满分100
+                gameState.correctCount++;
+                
+                // 如果之前错过，从错误历史中移除
+                const idx = gameState.wrongHistory.indexOf(gameState.currentChar.char);
+                if (idx > -1) {
+                    gameState.wrongHistory.splice(idx, 1);
+                    localStorage.setItem('grade2WrongChars', JSON.stringify(gameState.wrongHistory));
+                }
+                
+                feedback.className = 'feedback show correct-bg';
+                feedback.innerHTML = `
+                    🎉 答对了！+5分<br>
+                    <div class="words-display">
+                        <span class="word-example">${gameState.currentChar.words[0]}</span>
+                        <span class="word-example">${gameState.currentChar.words[1]}</span>
+                    </div>
+                `;
+                
+                updateStats();
+                
+                // 2秒后自动下一题
+                setTimeout(nextQuestion, 2000);
+            } else {
+                // 记录错误
+                document.getElementById(`opt${index}`).classList.add('wrong');
+                
+                if (!gameState.wrongChars.find(w => w.char === gameState.currentChar.char)) {
+                    gameState.wrongChars.push(gameState.currentChar);
+                }
+                
+                // 加入错误历史
+                if (!gameState.wrongHistory.includes(gameState.currentChar.char)) {
+                    gameState.wrongHistory.push(gameState.currentChar.char);
+                    localStorage.setItem('grade2WrongChars', JSON.stringify(gameState.wrongHistory));
+                }
+                
+                feedback.className = 'feedback show';
+                feedback.style.background = '#fed7d7';
+                feedback.style.color = '#742a2a';
+                feedback.innerHTML = `
+                    ❌ 答错了！正确答案是：<strong>${gameState.currentChar.pinyin}</strong><br>
+                    <div class="words-display">
+                        <span class="word-example">${gameState.currentChar.words[0]}</span>
+                        <span class="word-example">${gameState.currentChar.words[1]}</span>
+                    </div>
+                `;
+                
+                updateStats();
+                
+                // 3秒后下一题（给时间记忆）
+                setTimeout(nextQuestion, 3000);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('correct').textContent = gameState.correctCount;
+            const accuracy = gameState.currentQuestion > 0 
+                ? Math.round((gameState.correctCount / gameState.currentQuestion) * 100) 
+                : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        function updateProgress() {
+            const percent = (gameState.currentQuestion / gameState.totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        function endGame() {
+            clearInterval(gameState.timerInterval);
+            
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            
+            // 计算成绩和评级
+            const percentage = gameState.score; // 已经是百分制（20题×5分）
+            let stars = '';
+            let message = '';
+            let emoji = '';
+            
+            if (percentage >= 95) {
+                stars = '⭐⭐⭐⭐⭐';
+                message = '太棒了！满分小达人！';
+                emoji = '🏆';
+            } else if (percentage >= 80) {
+                stars = '⭐⭐⭐⭐';
+                message = '真优秀！继续保持！';
+                emoji = '🌟';
+            } else if (percentage >= 60) {
+                stars = '⭐⭐⭐';
+                message = '不错哦，还可以更好！';
+                emoji = '👍';
+            } else if (percentage >= 40) {
+                stars = '⭐⭐';
+                message = '加油，多多练习！';
+                emoji = '💪';
+            } else {
+                stars = '⭐';
+                message = '别灰心，再试一次！';
+                emoji = '📚';
+            }
+            
+            document.getElementById('finalScore').textContent = percentage + '分';
+            document.getElementById('starRating').textContent = stars;
+            document.getElementById('gradeMessage').textContent = message;
+            document.getElementById('endEmoji').textContent = emoji;
+            document.getElementById('endTitle').textContent = percentage >= 60 ? '练习完成！' : '继续加油！';
+            
+            document.getElementById('finalCorrect').textContent = gameState.correctCount;
+            document.getElementById('finalTime').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // 显示错误列表
+            const wrongListContainer = document.getElementById('wrongListContainer');
+            const wrongList = document.getElementById('wrongList');
+            
+            if (gameState.wrongChars.length > 0) {
+                wrongListContainer.classList.remove('hidden');
+                wrongList.innerHTML = gameState.wrongChars.map(item => `
+                    <div class="wrong-item">
+                        <span style="font-size: 1.8em; font-weight: bold; color: #2d3748;">${item.char}</span>
+                        <span style="color: #e53e3e; font-weight: bold; font-size: 1.2em;">${item.pinyin}</span>
+                        <span style="color: #718096;">${item.words[0]}、${item.words[1]}</span>
+                    </div>
+                `).join('');
+            } else {
+                wrongListContainer.classList.add('hidden');
+            }
+        }
+
+        function showStartScreen() {
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function resetProgress() {
+            if (confirm('确定要清空所有学习记录吗？上次答错的字将不再优先出现。')) {
+                localStorage.removeItem('grade2WrongChars');
+                gameState.wrongHistory = [];
+                alert('记录已清空！下次将从随机题目开始。');
+            }
+        }
+    </script>
+</body>
+</html>
